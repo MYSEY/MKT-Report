@@ -29,6 +29,8 @@ use App\Http\Controllers\Admins\MKTTableSetupController;
 use App\Http\Controllers\Admins\PenaltyArrearsController;
 use App\Http\Controllers\Admins\PDDateController;
 use App\Http\Controllers\Admins\LoanContractController;
+use App\Http\Controllers\Admins\CommercialAccountController;
+use App\Http\Controllers\Admins\CommercialOwnerController;
 
 
 /*
@@ -128,6 +130,9 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
 
         Route::get('db-tables', [DBTableController::class, 'index']);
 
+        Route::get('cbc/commercial/account', [CommercialAccountController::class, 'index']);
+        Route::get('cbc/commercial/owner', [CommercialOwnerController::class, 'index']);
+        
     });
     Route::prefix('hr-report')->group(function () {
         Route::get('network-employee',[NetworkEmployeeController::class,'index']);

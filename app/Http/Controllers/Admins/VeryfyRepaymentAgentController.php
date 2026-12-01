@@ -329,7 +329,7 @@ class VeryfyRepaymentAgentController extends Controller
         $verifyrepayment = VerifyRepaymentAgent::create([
             'name'       => Auth::user()->DisplayName,
             'date'       => Carbon::now()->format('Y-m-d H:i:s'),
-            'branch'     => Auth::user()->Branch,
+            'branch'     => explode(' ', trim(Auth::user()->AccessBranch))[0],
             'memo'       => $this->generateMemo(),
             'created_by' => Auth::user()->DisplayName,
         ]);

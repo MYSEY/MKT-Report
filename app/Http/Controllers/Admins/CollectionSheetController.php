@@ -86,46 +86,46 @@ class CollectionSheetController extends Controller
 
     public function download(Request $request)
     {
-        set_time_limit(0);
-        ini_set('memory_limit', '1G');
-        $query = self::getDatas($request);
-        $filename = 'collection_sheet_' . now()->format('Ymd_His') . '.xlsx';
-        return Excel::download(new CollectionSheetExport($query), $filename);
-        
         // set_time_limit(0);
         // ini_set('memory_limit', '512M');
         // $query = self::getDatas($request);
-        // $filename = 'collection_sheet_' . now()->format('Ymd_His') . '.csv';
-        // return response()->streamDownload(function () use ($query) {
-        //     $file = fopen('php://output', 'w');
-        //     // UTF-8 BOM for Excel
-        //     fwrite($file, "\xEF\xBB\xBF");
-        //     fputcsv($file, [
-        //         'Loan ID',
-        //         'Repayment Date',
-        //         'Principal',
-        //         'Interest',
-        //         'Charge',
-        //         'Branch',
-        //         'Currency',
-        //     ]);
+        // $filename = 'collection_sheet_' . now()->format('Ymd_His') . '.xlsx';
+        // return Excel::download(new CollectionSheetExport($query), $filename);
+        
+        set_time_limit(0);
+        ini_set('memory_limit', '512M');
+        $query = self::getDatas($request);
+        $filename = 'collection_sheet_' . now()->format('Ymd_His') . '.csv';
+        return response()->streamDownload(function () use ($query) {
+            $file = fopen('php://output', 'w');
+            // UTF-8 BOM for Excel
+            fwrite($file, "\xEF\xBB\xBF");
+            fputcsv($file, [
+                'Loan ID',
+                'Repayment Date',
+                'Principal',
+                'Interest',
+                'Charge',
+                'Branch',
+                'Currency',
+            ]);
 
-        //     $query->reorder();
-        //     foreach ($query->lazyById(1000, 'RS.ID', 'ID') as $row) {
-        //         fputcsv($file, [
-        //             $row->LoanID,
-        //             $row->CollectionDate,
-        //             number_format((float) $row->Principal, 2, '.', ','),
-        //             number_format((float) $row->Interest, 2, '.', ','),
-        //             number_format((float) $row->Charge, 2, '.', ','),
-        //             $row->Branch,
-        //             $row->Currency,
-        //         ]);
-        //     }
-        //     fclose($file);
-        // }, $filename, [
-        //     'Content-Type'  => 'text/csv; charset=UTF-8',
-        //     'Cache-Control' => 'no-cache, no-store',
-        // ]);
+            $query->reorder();
+            foreach ($query->lazyById(1000, 'RS.ID', 'ID') as $row) {
+                fputcsv($file, [
+                    $row->LoanID,
+                    $row->CollectionDate,
+                    number_format((float) $row->Principal, 2, '.', ','),
+                    number_format((float) $row->Interest, 2, '.', ','),
+                    number_format((float) $row->Charge, 2, '.', ','),
+                    $row->Branch,
+                    $row->Currency,
+                ]);
+            }
+            fclose($file);
+        }, $filename, [
+            'Content-Type'  => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'no-cache, no-store',
+        ]);
     }
 }

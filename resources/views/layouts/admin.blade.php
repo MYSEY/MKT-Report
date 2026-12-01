@@ -309,7 +309,7 @@
                                                 @if(Auth::user()->can('Journal Detail View'))
                                                     <li class="{{ Request::is('admin/mkt-report/journal-de') ? 'active' : '' }}">
                                                         <a href="{{ url('admin/mkt-report/journal-de') }}">
-                                                            <span class="nav-link-text">Journal Details</span>
+                                                            <span class="nav-link-text">Journal DE</span>
                                                         </a>
                                                     </li>
                                                 @endif
@@ -354,6 +354,24 @@
                                             </ul>
                                         </li>
                                     @endif
+                                </ul>
+                            </li>
+                            <li class="{{ Request::is('admin/mkt-report/*') ? 'active open' : '' }}">
+                                <a href="javascript:void(0)" title="Loan Reports">
+                                    <i class="fal fa-calendar-check"></i>
+                                    <span class="nav-link-text">CBC Reports</span>
+                                </a>
+                                <ul>
+                                    <li class="{{ Request::is('admin/mkt-report/cbc/commercial/account') ? 'active' : '' }}">
+                                        <a href="{{ url('admin/mkt-report/cbc/commercial/account') }}">
+                                            <span class="nav-link-text">Commercial Account Data Upload</span>
+                                        </a>
+                                    </li>
+                                    <li class="{{ Request::is('admin/mkt-report/cbc/commercial/owner') ? 'active' : '' }}">
+                                        <a href="{{ url('admin/mkt-report/cbc/commercial/owner') }}">
+                                            <span class="nav-link-text">Commercial Owner Data Upload</span>
+                                        </a>
+                                    </li>
                                 </ul>
                             </li>
                             @if(Auth::user()->can('Network Employee View') || Auth::user()->can('TMG Report View'))
@@ -995,6 +1013,13 @@
                         orientation: "bottom left",
                         templates: controls,
                         format: "yyyy-mm-dd"
+                    });
+                    $('.JournalDatepicker').datepicker(
+                    {
+                        todayHighlight: true,
+                        orientation: "bottom left",
+                        templates: controls,
+                        format: "dd-mm-yyyy"
                     });
 
 
