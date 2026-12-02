@@ -3,15 +3,20 @@
 namespace App\Exports;
 
 use Maatwebsite\Excel\Concerns\FromQuery;
-use Maatwebsite\Excel\Concerns\WithChunkReading;
-use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use Maatwebsite\Excel\Concerns\WithCustomChunkSize;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
-class CollectionSheetExport implements FromQuery, WithHeadings, WithMapping, WithChunkReading, WithColumnFormatting
+class CollectionSheetExport implements FromQuery,WithHeadings,WithMapping,WithColumnFormatting,WithCustomChunkSize
 {
-    public function __construct(private $query) {}
+    protected $query;
+
+    public function __construct($query)
+    {
+        $this->query = $query;
+    }
 
     public function query()
     {
@@ -27,7 +32,7 @@ class CollectionSheetExport implements FromQuery, WithHeadings, WithMapping, Wit
             'Interest',
             'Charge',
             'Branch',
-            'Currency'
+            'Currency',
         ];
     }
 
@@ -47,7 +52,7 @@ class CollectionSheetExport implements FromQuery, WithHeadings, WithMapping, Wit
     public function columnFormats(): array
     {
         return [
-            'C' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // #,##0.00
+            'C' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
             'D' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
             'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
         ];

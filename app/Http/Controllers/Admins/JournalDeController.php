@@ -140,19 +140,6 @@ class JournalDeController extends Controller
     {
         // set_time_limit(0);
         // ini_set('memory_limit', '1024M');
-        // $query = self::getData($request);
-        // // រាប់លឿន: ឈប់ត្រឹម 100,001
-        // $over = (clone $query)->reorder()->limit(100001)->get(['ID'])->count() > 100000;
-        // if ($over) {
-        //     return back()->with('error', 'ទិន្នន័យលើស 100,000 rows។ សូមបង្រួម filter (កាលបរិច្ឆេទ/សាខា) មុន export។');
-        // }
-
-        // $filename = 'journal_de_report_' . now()->format('Ymd_His') . '.xlsx';
-        // return Excel::download(new JournalDeExport($query), $filename);
-
-        
-        // set_time_limit(0);
-        // ini_set('memory_limit', '1024M');
         // $query    = self::getData($request);   // query builder, no ->get()
         // $filename = 'journal_de_report_' . now()->format('Ymd_His') . '.xlsx';
         // return Excel::download(new JournalDeExport($query), $filename);

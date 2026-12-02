@@ -9,6 +9,13 @@ use Illuminate\Support\Facades\DB;
 use App\Exports\CollectionSheetExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Traits\HasRolePermission;
+
+use OpenSpout\Writer\XLSX\Writer;
+use OpenSpout\Writer\XLSX\Options;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Style\Style;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 class CollectionSheetController extends Controller
 {
     use HasRolePermission;
@@ -58,29 +65,29 @@ class CollectionSheetController extends Controller
 
     public static function getDatas($request)
     {
-        $from_date = $request->filled('from_date') ? Carbon::parse($request->input('from_date'))->toDateString() : now()->startOfMonth()->toDateString();
-        $to_date_exclusive = $request->filled('to_date') ? Carbon::parse($request->input('to_date'))->addDay()->toDateString()  : now()->endOfMonth()->addDay()->toDateString();
+        $fromDate = $request->filled('from_date') ? Carbon::parse($request->input('from_date'))->toDateString() : now()->startOfMonth()->toDateString();
+        $toDateExclusive = $request->filled('to_date') ? Carbon::parse($request->input('to_date'))->addDay()->toDateString() : now()->addMonthNoOverflow()->startOfMonth()->toDateString();
         $query = DB::connection('pgsql')
-        ->table('MKT_REP_SCHEDULE as RS')
-        ->leftJoin('MKT_LOAN_CONTRACT as LC', 'RS.LoanID', '=', 'LC.ID')
-        ->select([
-            'RS.ID',
-            'RS.Branch',
-            'RS.LoanID',
-            'RS.CollectionDate',
-            'RS.Principal',
-            'RS.Interest',
-            'RS.Charge',
-            'RS.Balance',
-            'LC.Currency',
-        ])
-        ->where('RS.CollectionDate', '>=', $from_date)
-        ->where('RS.CollectionDate', '<', $to_date_exclusive);
+            ->table('MKT_REP_SCHEDULE as RS')
+            ->leftJoin('MKT_LOAN_CONTRACT as LC', 'RS.LoanID', '=', 'LC.ID')
+            ->select([
+                'RS.ID',
+                'RS.Branch',
+                'RS.LoanID',
+                'RS.CollectionDate',
+                'RS.Principal',
+                'RS.Interest',
+                'RS.Charge',
+                'RS.Balance',
+                'LC.Currency',
+            ])
+        ->where('RS.CollectionDate', '>=', $fromDate)
+        ->where('RS.CollectionDate', '<', $toDateExclusive);
 
-        // Branch filter
         if ($request->filled('branch_id') && $request->branch_id !== 'ALL') {
             $query->where('RS.Branch', $request->branch_id);
         }
+
         return $query;
     }
 
@@ -94,38 +101,52 @@ class CollectionSheetController extends Controller
         
         set_time_limit(0);
         ini_set('memory_limit', '512M');
-        $query = self::getDatas($request);
-        $filename = 'collection_sheet_' . now()->format('Ymd_His') . '.csv';
-        return response()->streamDownload(function () use ($query) {
-            $file = fopen('php://output', 'w');
-            // UTF-8 BOM for Excel
-            fwrite($file, "\xEF\xBB\xBF");
-            fputcsv($file, [
-                'Loan ID',
-                'Repayment Date',
-                'Principal',
-                'Interest',
-                'Charge',
-                'Branch',
-                'Currency',
-            ]);
 
-            $query->reorder();
-            foreach ($query->lazyById(1000, 'RS.ID', 'ID') as $row) {
-                fputcsv($file, [
-                    $row->LoanID,
-                    $row->CollectionDate,
-                    number_format((float) $row->Principal, 2, '.', ','),
-                    number_format((float) $row->Interest, 2, '.', ','),
-                    number_format((float) $row->Charge, 2, '.', ','),
-                    $row->Branch,
-                    $row->Currency,
-                ]);
+        $query    = self::getDatas($request);
+        $filename = 'collection_sheet_' . now()->format('Ymd_His') . '.xlsx';
+
+        return new StreamedResponse(function () use ($query) {
+            while (ob_get_level() > 0) {
+                ob_end_clean();
             }
-            fclose($file);
-        }, $filename, [
-            'Content-Type'  => 'text/csv; charset=UTF-8',
-            'Cache-Control' => 'no-cache, no-store',
+
+            // Default style សម្រាប់ទាំងឯកសារ: Arial Narrow 11
+            $options = new Options();
+            $options->DEFAULT_ROW_STYLE = (new Style())->setFontName('Arial Narrow')->setFontSize(11);
+
+            // ទទឹង column (ជាជម្រើស)
+            $options->setColumnWidth(18, 1);   // A: LoanContract
+            $options->setColumnWidth(16, 2);   // B: Repayment_Date
+            $options->setColumnWidth(14, 3, 5); // C-E: Principal, Interest, Charge
+            $options->setColumnWidth(10, 6, 7); // F-G: Branch, Currency
+
+            $writer = new Writer($options);
+            $writer->openToFile('php://output');
+
+            $base  = (new Style())->setFontName('Arial Narrow')->setFontSize(11);
+            $money = (new Style())->setFontName('Arial Narrow')->setFontSize(11)->setFormat('#,##0.00');
+
+            $writer->addRow(Row::fromValues(
+                ['LoanContract', 'Repayment_Date', 'Principal', 'Interest', 'Charge', 'Branch', 'Currency']
+            ));
+
+            foreach ($query->reorder()->orderBy('RS.ID')->cursor() as $r) {
+                $writer->addRow(new Row([
+                    Cell::fromValue((string) $r->LoanID, $base),
+                    Cell::fromValue((string) $r->CollectionDate, $base),
+                    Cell::fromValue((float) $r->Principal, $money),
+                    Cell::fromValue((float) $r->Interest, $money),
+                    Cell::fromValue((float) $r->Charge, $money),
+                    Cell::fromValue((string) $r->Branch, $base),
+                    Cell::fromValue((string) $r->Currency, $base),
+                ]));
+            }
+            $writer->close();
+        }, 200, [
+            'Content-Type'        => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control'       => 'no-store',
+            'X-Accel-Buffering'   => 'no',
         ]);
     }
 }
