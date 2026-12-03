@@ -42,16 +42,18 @@ class CollectionSheetController extends Controller
             }
 
             $recordsFiltered = (clone $filteredQuery)->count();
-            // Pagination
-            $start = max(0, (int) $request->input('start', 0));
-            $limit = (int) $request->input('length', 10);
+            $start  = max(0, (int) $request->input('start', 0));
+            $length = (int) $request->input('length', 10);
+            $maxAll = 20000;
 
-            if ($limit <= 0) {
-                $limit = 10;
+            $dataQuery = (clone $filteredQuery)->orderBy('RS.ID');
+
+            if ($length === -1) {
+                $data = $dataQuery->limit($maxAll)->get();
+            } else {
+                $limit = min(max($length, 1), 100);
+                $data  = $dataQuery->offset($start)->limit($limit)->get();
             }
-
-            $limit = min($limit, 100);
-            $data = (clone $filteredQuery)->offset($start)->limit($limit)->orderBy('RS.ID')->get();
             return response()->json([
                 'draw'            => (int) $request->input('draw'),
                 'recordsTotal'    => $recordsTotal,
