@@ -207,6 +207,10 @@
                                         || Auth::user()->can('Veryfy Repayment Agent Report View')
                                         || Auth::user()->can('Penalty in Arrears View')
                                         || Auth::user()->can('MKT DB Table View')
+                                        || Auth::user()->can('Journal Detail View')
+                                        || Auth::user()->can('Collection Sheet View')
+                                        || Auth::user()->can('PD Date View')
+                                        || Auth::user()->can('Loan Contract View')
                                         )
                                         <li class="{{
                                             Request::is('admin/mkt-report/sale-record')
