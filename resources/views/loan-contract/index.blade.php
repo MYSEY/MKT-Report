@@ -163,18 +163,27 @@
                         name: 'Amount',
                         orderable: false,
                         searchable: false,
+                        render: function (data, type, row) {
+                            return data ? parseFloat(data).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+                        },
                     },
                     {
                         data: 'Disbursed',
                         name: 'Disbursed',
                         orderable: false,
                         searchable: false,
+                        render: function (data, type, row) {
+                            return data ? parseFloat(data).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+                        },
                     },
                     {
                         data: 'OutstandingAmount',
                         name: 'OutstandingAmount',
                         orderable: false,
                         searchable: false,
+                        render: function (data, type, row) {
+                            return data ? parseFloat(data).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+                        },
                     },
                     {
                         data: 'DisbursedStat',
