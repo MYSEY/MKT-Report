@@ -8,16 +8,6 @@
     <div class="card mb-2">
         <div class="card-body">
             <div class="row filter-btn">
-                <div class="col-sm-3 col-md-3">
-                    <div class="form-group">
-                        <input type="text" class="form-control datepicker btn-filter"  name="from_date" id="from_date" value="{{ \Carbon\Carbon::now()->startOfMonth()->format('d-m-Y') }}" placeholder="From Date" readonly style="background-color: #fff;">
-                    </div>
-                </div>
-                <div class="col-sm-3 col-md-3">
-                    <div class="form-group">
-                        <input type="text" class="form-control datepicker btn-filter" name="to_date" id="to_date" value="{{ \Carbon\Carbon::now()->endOfMonth()->format('d-m-Y') }}" placeholder="To Date" readonly style="background-color: #fff;">
-                    </div>
-                </div>
                 <div class="col-sm-3 col-md-3 col-lg-3 col-xl-3">
                     <div class="form-group">
                         <select class="select2 form-control" id="branch_id" data-select2-id="select2-data-2-c0n2" name="branch_id">
@@ -30,7 +20,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="col-sm-3 col-md-3 col-lg-3 col-xl-3">
+                <div class="col-sm-9 col-md-9 col-lg-9 col-xl-9">
                     <div class="float-right">
                         <button type="button" class="btn btn-sm btn-outline-secondary btn-search mr-1" data-dismiss="modal" id="icon-search-download-reload">
                             <span class="btn-txt"><i class="fal fa-search"></i></span>
@@ -96,23 +86,16 @@
 @endsection
 @section('script')
     <script>
-        const toIso = s => s ? s.split('-').reverse().join('-') : '';   // 01-10-2026 -> 2026-10-01
-        let from_date = toIso($('#from_date').val());
-        let to_date   = toIso($('#to_date').val());
         let branch_id = $('#branch_id').val();
         $(function(){
             $('.btn-search').on('click', function () {
                 $('#loading-overlay').hide();
                 branch_id = $('#branch_id').val();
-                from_date = toIso($('#from_date').val());
-                to_date   = toIso($('#to_date').val());
                 $('#tbl_loan_contract').DataTable().ajax.reload(null, false);
             });
             $('.btn_excel').on('click', function () {
                 const query = {
                     branch_id: $('#branch_id').val(),
-                    from_date: toIso($('#from_date').val()),
-                    to_date: toIso($('#to_date').val()),
                 };
                 const url = "{{ route('admin/mkt-report/loan-contract.download') }}?" + $.param(query);
                 window.location.href = url;
@@ -136,8 +119,6 @@
                     type: 'GET',
                     data: function (d) {
                         d.branch_id = $('#branch_id').val();
-                        d.from_date = $('#from_date').val();
-                        d.to_date = $('#to_date').val();
                     },
                 },
                 columns: [
