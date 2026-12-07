@@ -209,12 +209,36 @@ class CreditUnderwritingController extends Controller
         $roles = $borrower->unionAll($coBorrower)->unionAll($guarantor);
 
         // Main query: people whose application has no CBC record
+        // $base = $db->query()
+        // ->fromSub($roles, 'CR')
+        // ->leftJoin('MKT_CUSTOMER as CUS', 'CUS.ID', '=', 'CR.CustomerID')
+        // ->leftJoin('MKT_CBC as CBC', 'CBC.LoanAppID', '=', 'CR.ID')
+        // ->whereNull('CBC.ID')
+        // ->when($request->filled('branch_id'), fn ($q) => $q->where('CR.Branch', $request->branch_id));
+
         $base = $db->query()
         ->fromSub($roles, 'CR')
         ->leftJoin('MKT_CUSTOMER as CUS', 'CUS.ID', '=', 'CR.CustomerID')
+        ->leftJoin('MKT_LOAN_CONTRACT as LC', 'LC.LoanApplicationID', '=', 'CR.ID')
         ->leftJoin('MKT_CBC as CBC', 'CBC.LoanAppID', '=', 'CR.ID')
         ->whereNull('CBC.ID')
-        ->when($request->filled('branch_id'), fn ($q) => $q->where('CR.Branch', $request->branch_id));
+        ->whereNotNull('LC.ID')
+        ->when(
+            $request->filled('branch_id') && $request->branch_id !== 'ALL',
+            fn ($q) => $q->where('CR.Branch', $request->branch_id)
+        )
+        ->select([
+            'CR.Branch',
+            'CR.Currency',
+            'CR.AppDate',
+            'CR.CustomerID',
+            'CR.CustomerType',
+            'CR.ID as LoanAppID',
+            'CR.Amount',
+            'LC.ID as LoanContractID',
+            'CUS.FirstNameEn',
+            'CUS.LastNameEn',
+        ]);
 
         $search = trim((string) $request->input('search.value', ''));
         $filtered = (clone $base)->when($search !== '', function ($q) use ($search) {

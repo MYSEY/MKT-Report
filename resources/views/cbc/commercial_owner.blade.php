@@ -94,7 +94,7 @@
                                 <th>District1</th>
                                 <th>Commune1</th>
                                 <th>Village1</th>
-                                <th>AddressLine1Field1ENG</th>
+                                {{-- <th>AddressLine1Field1ENG</th>
                                 <th>AddressLine1Field1KHM</th>
                                 <th>AddressType2</th>
                                 <th>Country2</th>
@@ -111,7 +111,7 @@
                                 <th>ContactNumberType2</th>
                                 <th>ContactNumberCountryCode2</th>
                                 <th>ContactNumberAreaCode2</th>
-                                <th>ContactNumberPhoneNumber2</th>
+                                <th>ContactNumberPhoneNumber2</th> --}}
                             </tr>
                         </thead>
                         <tbody>
@@ -145,7 +145,7 @@
                 const url = "{{ route('admin/mkt-report/loan-contract.download') }}?" + $.param(query);
                 window.location.href = url;
             });
-            // dataTables();
+            dataTables();
         });
 
         function dataTables() {
@@ -160,7 +160,7 @@
                 order: [[0, 'desc']],
                 lengthMenu: [ [10, 25, 50, 100], [10, 25, 50, 100] ],
                 ajax: {
-                    url: '{{ URL("admin/mkt-report/loan-contract") }}',
+                    url: '{{ URL("admin/mkt-report/cbc/commercial/owner") }}',
                     type: 'GET',
                     data: function (d) {
                         d.branch_id = $('#branch_id').val();
@@ -170,134 +170,194 @@
                 },
                 columns: [
                     {
-                        data: 'Branch',
-                        name: 'Branch',
+                        data: 'RecordNumber',
+                        name: 'RecordNumber',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'ID',
-                        name: 'ID',
+                        data: 'CompanyRegistrationNumber',
+                        name: 'CompanyRegistrationNumber',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'LoanApplicationID',
-                        name: 'LoanApplicationID',
+                        data: 'CreditorID',
+                        name: 'CreditorID',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'ContractCustomerID',
-                        name: 'ContractCustomerID',
+                        data: 'ProductType',
+                        name: 'ProductType',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'Account',
-                        name: 'Account',
+                        data: 'AccountNumber',
+                        name: 'AccountNumber',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'Currency',
-                        name: 'Currency',
+                        data: 'OwnerType',
+                        name: 'OwnerType',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'Amount',
-                        name: 'Amount',
+                        data: 'IndividualCommercialType',
+                        name: 'IndividualCommercialType',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'Disbursed',
-                        name: 'Disbursed',
+                        data: 'Position',
+                        name: 'Position',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'OutstandingAmount',
-                        name: 'OutstandingAmount',
+                        data: 'ShareholderPercentage',
+                        name: 'ShareholderPercentage',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'DisbursedStat',
-                        name: 'DisbursedStat',
+                        data: 'AppointedDate',
+                        name: 'AppointedDate',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'ValueDate',
-                        name: 'ValueDate',
+                        data: 'CessationDate',
+                        name: 'CessationDate',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'Term',
-                        name: 'Term',
+                        data: 'IDType1',
+                        name: 'IDType1',
+                        orderable: false,
+                        searchable: false,
+                    },
+                    {       
+                        data: 'IDNumber1',
+                        name: 'IDNumber1',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'Cycle',
-                        name: 'Cycle',
+                        data: 'IDExpiryDate1',
+                        name: 'IDExpiryDate1',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'MaturityDate',
-                        name: 'MaturityDate',
+                        data: 'IDType2',
+                        name: 'IDType2',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'LoanProduct',
-                        name: 'LoanProduct',
+                        data: 'IDNumber2',
+                        name: 'IDNumber2',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'Category',
-                        name: 'Category',
+                        data: 'IDExpiryDate2',
+                        name: 'IDExpiryDate2',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'InterestRate',
-                        name: 'InterestRate',
+                        data: 'DateofBirthIncorporationDate',
+                        name: 'DateofBirthIncorporationDate',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'FreqType',
-                        name: 'FreqType',
+                        data: 'FamilyNameENG',
+                        name: 'FamilyNameENG',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'Frequency',
-                        name: 'Frequency',
+                        data: 'FirstNameENG',
+                        name: 'FirstNameENG',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'DeliqMode',
-                        name: 'DeliqMode',
+                        data: 'CompanyNameENG',
+                        name: 'CompanyNameENG',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'LoanPurpose',
-                        name: 'LoanPurpose',
+                        data: 'FamilyNameKHM',
+                        name: 'FamilyNameKHM',
                         orderable: false,
                         searchable: false,
                     },
                     {
-                        data: 'ContractVB',
-                        name: 'ContractVB',
+                        data: 'FirstNameKHM',
+                        name: 'FirstNameKHM',
+                        orderable: false,
+                        searchable: false,
+                    },
+                    {
+                        data: 'CompanyNameKHM',
+                        name: 'CompanyNameKHM',
+                        orderable: false,
+                        searchable: false,
+                    },
+                    {
+                        data: 'Gender',
+                        name: 'Gender',
+                        orderable: false,
+                        searchable: false,
+                    },
+                    {
+                        data: 'NationalityCodeorCountryofIncorporation',
+                        name: 'NationalityCodeorCountryofIncorporation',
+                        orderable: false,
+                        searchable: false,
+                    },
+                    {
+                        data: 'AddressType1',
+                        name: 'AddressType1',
+                        orderable: false,
+                        searchable: false,
+                    },
+                    {
+                        data: 'Country1',
+                        name: 'Country1',
+                        orderable: false,
+                        searchable: false,
+                    },
+                    {
+                        data: 'Province1',
+                        name: 'Province1',
+                        orderable: false,
+                        searchable: false,
+                    },
+                    {
+                        data: 'District1',
+                        name: 'District1',
+                        orderable: false,
+                        searchable: false,
+                    },
+                    {
+                        data: 'Commune1',
+                        name: 'Commune1',
+                        orderable: false,
+                        searchable: false,
+                    },
+                    {
+                        data: 'Village1',
+                        name: 'Village1',
                         orderable: false,
                         searchable: false,
                     },
