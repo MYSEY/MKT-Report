@@ -43,25 +43,39 @@ class CommercialOwnerController extends Controller
         $query = DB::connection('pgsql')
         ->table('MKT_LOAN_CONTRACT as LC')
         ->leftJoin('MKT_CUSTOMER as CU', 'LC.ContractCustomerID', '=', 'CU.ID')
+        ->leftJoin('MKT_PROVINCE as P', 'CU.Province', '=', 'P.ID')
+        ->leftJoin('MKT_DISTRICT as D', 'CU.District', '=', 'D.ID')
+        ->leftJoin('MKT_COMMUNE as C', 'CU.Commune', '=', 'C.ID')
+        ->leftJoin('MKT_VILLAGE as V', 'CU.Village', '=', 'V.ID')
+        ->leftJoin('MKT_POSITION as POS', 'CU.Position', '=', 'POS.ID')
         ->select(
             'LC.ID as AccountNumber',
+            'LC.LoanType',
             'CU.FirstNameEn as FirstNameENG',
             'CU.Gender',
             'CU.CompanyName as CompanyNameENG',
             'CU.Nationality',
             'CU.DateOfBirth',
             'CU.Email',
-            'CU.Province',
-            'CU.District',
-            'CU.Commune',
-            'CU.Village',
+            'CU.Province as Province1',
+            'CU.District as District1',
+            'CU.Commune as Commune1',
+            'CU.Village as Village1',
             'CU.IDType as IDType1',
+            'CU.IDNumber as CompanyRegistrationNumber',
             'CU.IDNumber as IDNumber1',
             'CU.ExpiryDate as IDExpiryDate1',
             'CU.IDType2 as IDType2',
             'CU.IDNumber2 as IDNumber2',
             'CU.ExpiryDate2 as IDExpiryDate2',
             'CU.DateOfBirth as DateofBirthIncorporationDate',
+            'CU.Nationality as Country1',
+            'CU.Position',
+            'P.Description as ProvinceNameENG',
+            'D.Description as DistrictNameENG',
+            'C.Description as CommuneNameENG',
+            'V.Description as VillageNameENG',
+            'POS.Description as PositionDescription'
         );
         return $query;
     }

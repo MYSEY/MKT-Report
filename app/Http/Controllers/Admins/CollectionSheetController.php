@@ -89,7 +89,6 @@ class CollectionSheetController extends Controller
         if ($request->filled('branch_id') && $request->branch_id !== 'ALL') {
             $query->where('RS.Branch', $request->branch_id);
         }
-
         return $query;
     }
 

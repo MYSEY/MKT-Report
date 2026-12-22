@@ -25,12 +25,14 @@ use App\Http\Controllers\Admins\CreditUnderwritingController;
 use App\Http\Controllers\Admins\DBTableController;
 use App\Http\Controllers\Admins\JournalDeController;
 use App\Http\Controllers\Admins\CollectionSheetController;
-use App\Http\Controllers\Admins\MKTTableSetupController;
 use App\Http\Controllers\Admins\PenaltyArrearsController;
+use App\Http\Controllers\Admins\MKTTableSetupController;
 use App\Http\Controllers\Admins\PDDateController;
 use App\Http\Controllers\Admins\LoanContractController;
 use App\Http\Controllers\Admins\CommercialAccountController;
 use App\Http\Controllers\Admins\CommercialOwnerController;
+use App\Http\Controllers\Admins\CollectionController;
+use App\Http\Controllers\Admins\CurrencyController;
 
 
 /*
@@ -104,6 +106,12 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
         Route::get('journal-de/download',[JournalDeController::class,'download'])->name('journal-de.download');
         Route::get('collection-sheet',[CollectionSheetController::class,'index']);
         Route::get('collection-sheet/download',[CollectionSheetController::class,'download'])->name('collection-sheet.download');
+
+        Route::get('collection',[CollectionController::class,'index']);
+        Route::get('collection/download',[CollectionController::class,'download'])->name('collection.download');
+
+        Route::get('currency-de',[CurrencyController::class,'index']);
+        Route::get('currency-de/download',[CurrencyController::class,'download'])->name('currency-de.download');
 
         Route::get('pd-date',[PDDateController::class,'index']);
         Route::get('pd-date/download',[PDDateController::class,'download'])->name('admin/mkt-report/pd-date.download');

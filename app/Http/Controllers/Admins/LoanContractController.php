@@ -77,12 +77,6 @@ class LoanContractController extends Controller
     }
     public function download(Request $request)
     {
-        // set_time_limit(0);
-        // ini_set('memory_limit', '1024M');
-        // $query = self::getDatas($request);
-        // $filename = 'loan_contract_report_' . now()->format('Ymd_His') . '.xlsx';
-        // return Excel::download(new LoanContractExport($query), $filename);
-
         set_time_limit(0);
         ini_set('memory_limit', '512M');
 

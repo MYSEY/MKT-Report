@@ -94,8 +94,8 @@
                                 <th>District1</th>
                                 <th>Commune1</th>
                                 <th>Village1</th>
-                                {{-- <th>AddressLine1Field1ENG</th>
-                                <th>AddressLine1Field1KHM</th>
+                                <th>AddressLine1Field1ENG</th>
+                                {{-- <th>AddressLine1Field1KHM</th>
                                 <th>AddressType2</th>
                                 <th>Country2</th>
                                 <th>Province2</th>
@@ -170,10 +170,13 @@
                 },
                 columns: [
                     {
-                        data: 'RecordNumber',
-                        name: 'RecordNumber',
+                        data: null,
+                        name: 1,
                         orderable: false,
                         searchable: false,
+                        render: function () {
+                            return '1';
+                        }
                     },
                     {
                         data: 'CompanyRegistrationNumber',
@@ -182,16 +185,22 @@
                         searchable: false,
                     },
                     {
-                        data: 'CreditorID',
-                        name: 'CreditorID',
+                        data: null,
+                        name: '212',
                         orderable: false,
                         searchable: false,
+                        render: function () {
+                            return '212';
+                        }
                     },
                     {
-                        data: 'ProductType',
+                        data: 'null',
                         name: 'ProductType',
                         orderable: false,
                         searchable: false,
+                        render: function () {
+                            return 'WCL';
+                        }
                     },
                     {
                         data: 'AccountNumber',
@@ -200,10 +209,13 @@
                         searchable: false,
                     },
                     {
-                        data: 'OwnerType',
+                        data: 'null',
                         name: 'OwnerType',
                         orderable: false,
                         searchable: false,
+                        render: function () {
+                            return 'I';
+                        }
                     },
                     {
                         data: 'IndividualCommercialType',
@@ -212,8 +224,8 @@
                         searchable: false,
                     },
                     {
-                        data: 'Position',
-                        name: 'Position',
+                        data: 'PositionDescription',
+                        name: 'PositionDescription',
                         orderable: false,
                         searchable: false,
                     },
@@ -318,16 +330,28 @@
                         name: 'Gender',
                         orderable: false,
                         searchable: false,
+                        render: function (data, type, row) {
+                            if (row.Gender === 'Male') {
+                                return 'M';
+                            } else if (row.Gender === 'Female') {
+                                return 'F';
+                            } else {
+                                return '';
+                            }
+                        }
                     },
                     {
-                        data: 'NationalityCodeorCountryofIncorporation',
+                        data: 'null',
                         name: 'NationalityCodeorCountryofIncorporation',
                         orderable: false,
                         searchable: false,
+                        render: function () {
+                            return 'KHM';
+                        }
                     },
                     {
-                        data: 'AddressType1',
-                        name: 'AddressType1',
+                        data: 'RESID',
+                        name: 'RESID',
                         orderable: false,
                         searchable: false,
                     },
@@ -360,6 +384,15 @@
                         name: 'Village1',
                         orderable: false,
                         searchable: false,
+                    },
+                    {
+                        data: 'null',
+                        name: 'AddressLine1Field1ENG',
+                        orderable: false,
+                        searchable: false,
+                        render: function (data, type, row) {
+                            return (row.ProvinceNameENG || '') + ' , ' + (row.DistrictNameENG || '') + ' , ' + (row.CommuneNameENG || '') + ' , ' + (row.VillageNameENG || '');
+                        }
                     },
                 ],
             });

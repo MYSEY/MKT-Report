@@ -31,10 +31,10 @@
         <link rel="stylesheet" media="screen, print" href="{{asset('admins/css/statistics/c3/c3.css')}}">
         <link rel="stylesheet" media="screen, print" href="{{asset('admins/css/formplugins/bootstrap-daterangepicker/bootstrap-daterangepicker.css')}}">
         <style>
-             .datepicker thead th.prev, .datepicker thead th.datepicker-switch, .datepicker thead th.next {
-        font-weight: 800 !important;
-        color: #212223 !important;
-    }
+            .datepicker thead th.prev, .datepicker thead th.datepicker-switch, .datepicker thead th.next {
+                font-weight: 800 !important;
+                color: #212223 !important;
+            }
         </style>
     </head>
     <body class="mod-bg-1">
@@ -237,6 +237,10 @@
                                             ||
                                             Request::is('admin/mkt-report/collection-sheet')
                                             ||
+                                            Request::is('admin/mkt-report/collection')
+                                            ||
+                                            Request::is('admin/mkt-report/currency-de')
+                                            ||
                                             Request::is('admin/mkt-report/pd-date')
                                             ||
                                             Request::is('admin/mkt-report/loan-contract')
@@ -325,7 +329,20 @@
                                                         </a>
                                                     </li>
                                                 @endif
-
+                                                @if(Auth::user()->can('Collection View'))
+                                                    <li class="{{ Request::is('admin/mkt-report/collection') ? 'active' : '' }}">
+                                                        <a href="{{ url('admin/mkt-report/collection') }}">
+                                                            <span class="nav-link-text">Collection</span>
+                                                        </a>
+                                                    </li>
+                                                @endif
+                                                @if(Auth::user()->can('Currency DE View'))
+                                                    <li class="{{ Request::is('admin/mkt-report/currency-de') ? 'active' : '' }}">
+                                                        <a href="{{ url('admin/mkt-report/currency-de') }}">
+                                                            <span class="nav-link-text">Currency DE</span>
+                                                        </a>
+                                                    </li>
+                                                @endif   
                                                 @if(Auth::user()->can('PD Date View'))
                                                     <li class="{{ Request::is('admin/mkt-report/pd-date') ? 'active' : '' }}">
                                                         <a href="{{ url('admin/mkt-report/pd-date') }}">
@@ -368,12 +385,12 @@
                                 <ul>
                                     <li class="{{ Request::is('admin/mkt-report/cbc/commercial/account') ? 'active' : '' }}">
                                         <a href="{{ url('admin/mkt-report/cbc/commercial/account') }}">
-                                            <span class="nav-link-text">Commercial Account Data Upload</span>
+                                            <span class="nav-link-text">Commercial Account</span>
                                         </a>
                                     </li>
                                     <li class="{{ Request::is('admin/mkt-report/cbc/commercial/owner') ? 'active' : '' }}">
                                         <a href="{{ url('admin/mkt-report/cbc/commercial/owner') }}">
-                                            <span class="nav-link-text">Commercial Owner Data Upload</span>
+                                            <span class="nav-link-text">Commercial Owner</span>
                                         </a>
                                     </li>
                                 </ul>
