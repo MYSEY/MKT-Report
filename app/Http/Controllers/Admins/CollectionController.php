@@ -12,6 +12,7 @@ use OpenSpout\Writer\XLSX\Writer;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Cell;
+use App\Jobs\ExportCollectionJob;
 class CollectionController extends Controller
 {
     public function index(Request $request)
@@ -61,9 +62,8 @@ class CollectionController extends Controller
     public function download(Request $request)
     {
         set_time_limit(0);
-        ini_set('memory_limit', '512M');
         $query = self::getDatas($request);
-        $filename = 'collection_' . now()->format('Ymd_His') . '.xlsx';
+        $filename = 'collection_' . now()->format('Ymd_His') . '.csv';
         $columns = [
             'Branch',
             'Status',
@@ -83,61 +83,28 @@ class CollectionController extends Controller
             'IsPDCollection',
             'WFStatus',
         ];
-        $moneyCols = ['Amount'];
-        // Create temporary XLSX file
-        $tempPath = tempnam(sys_get_temp_dir(), 'collection_');
-        if ($tempPath === false) {
-            throw new \RuntimeException('Cannot create temporary file.');
-        }
-        $tempFile = $tempPath . '.xlsx';
-        rename($tempPath, $tempFile);
-        try {
-            $options = new Options();
-            $writer = new Writer($options);
-            $writer->openToFile($tempFile);
-            // Styles
-            $base = (new Style())->setFontName('Arial Narrow')->setFontSize(9);
-            $bold = (new Style())->setFontName('Arial Narrow')->setFontSize(9)->setFontBold();
-            $money = (new Style())->setFontName('Arial Narrow')->setFontSize(9)->setFormat('#,##0.00');
-            // Header
-            $writer->addRow(Row::fromValues($columns, $bold));
-            // Stream database records
-            foreach ($query->reorder()->orderBy('COL.ID')->cursor() as $record) {
+        return response()->streamDownload(function () use ($query, $columns) {
+            $handle = fopen('php://output', 'w');
+            // UTF-8 BOM សម្រាប់ Excel
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, $columns);
+            foreach (
+                $query->reorder()->lazyById(2000, 'COL.ID', 'ID')
+                as $record
+            ) {
                 $row = (array) $record;
-                $cells = [];
+                $values = [];
                 foreach ($columns as $col) {
-                    $value = $row[$col] ?? null;
-                    if ($value === null || $value === '') {
-                        $cells[] = Cell::fromValue('', $base);
-                    } elseif (in_array($col, $moneyCols, true)) {
-                        $cells[] = Cell::fromValue((float) $value, $money);
-                    } else {
-                        $cells[] = Cell::fromValue((string) $value, $base);
-                    }
+                    $values[] = $row[$col] ?? '';
                 }
-                $writer->addRow(new Row($cells));
+                fputcsv($handle, $values);
             }
-            $writer->close();
-        } catch (\Throwable $e) {
-            if (isset($writer)) {
-                try {
-                    $writer->close();
-                } catch (\Throwable $closeError) {
-                    // Ignore secondary close error
-                }
-            }
-            if (file_exists($tempFile)) {
-                unlink($tempFile);
-            }
-            Log::error('Collection Excel Export Failed', [
-                'message' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-            throw $e;
-        }
-        return response()->download($tempFile, $filename)->deleteFileAfterSend(true);
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'no-cache, no-store',
+            'X-Accel-Buffering' => 'no',
+        ]);
     }
     public static function getDatas($request)
     {
